@@ -102,7 +102,6 @@ it('ribbon category changes preserve the chosen left view and right appearance i
   expect(appearance.closest('.aui-shell-side--right')).toBeTruthy();
   expect(isVisible(container.querySelector('[aria-label="Editing history"]'))).toBe(true);
   await click('Properties');
-  await act(async()=>[...container.querySelectorAll('[aria-label="Properties tabs"] [role="radio"]')].find(b=>b.textContent==='Configurations').click());
   expect(isVisible(appearance)).toBe(false);
   expect(isVisible(container.querySelector('[data-panel="configurations"]'))).toBe(true);
 });
@@ -307,13 +306,13 @@ it('shows draft and assembly states as accessible SVG icons rather than status w
   }
 });
 
-it('provides the five standard object tabs and retains every tool through inner tabs', async () => {
+it('provides the five standard object tabs, each stacking its panels with no inner tabs', async () => {
   const toolbar=container.querySelector('[aria-label="Right sidebar tabs"]');
   expect([...toolbar.querySelectorAll('button')].map(b=>b.getAttribute('aria-label'))).toEqual(['Inspector','Properties','Materials and appearance','Transform','Effects']);
   const routes=[['Materials and appearance',null,'visualization'],['Effects','Environment','rendering'],['Effects','Camera','view'],['Properties','Configurations','configurations'],['Inspector','Analysis','inspect'],['Transform',null,'mates']];
   for(const [group,tab,id] of routes){
     if(railButton(group).getAttribute('aria-pressed')!=='true')await click(group);
-    if(tab)await act(async()=>[...container.querySelectorAll(`[aria-label="${group} tabs"] [role="radio"]`)].find(b=>b.textContent===tab).click());
+    expect(container.querySelector(`[aria-label="${group} tabs"]`)).toBeNull();
     expect(isVisible(container.querySelector(`[data-panel="${id}"]`))).toBe(true);
   }
 });
@@ -428,7 +427,6 @@ it('switches the camera projection through the viewer action and disables perspe
   });
   try {
     await click('Effects');
-    await act(async()=>[...container.querySelectorAll('[aria-label="Effects tabs"] [role="radio"]')].find(b=>b.textContent==='Camera').click());
     const projection=container.querySelector('[aria-label="Camera projection"]');
     const fov=container.querySelector('[aria-label="Camera field of view"]');
     expect(projection.disabled).toBe(false);

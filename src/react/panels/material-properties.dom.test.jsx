@@ -33,13 +33,13 @@ it('assigns a material only to the selected part, keeps edge styling, and synchr
  await type('Emission color picker','#aa2200');await type('Emission strength',2);expect(values.a).toMatchObject({emissiveColor:'#aa2200',emissiveIntensity:2});
 });
 it('searches the shared material browser and applies its card to the target',async()=>{
- expect([...container.querySelector('[aria-label="Material properties tabs"]').querySelectorAll('button')].map(e=>e.textContent)).toEqual(['Material','Appearance']);
+ expect(container.querySelector('[aria-label="Material properties tabs"]')).toBeNull(); // Material and Appearance are sections, both shown
  expect(container.querySelector('[aria-label="Visualization"]')).toBeNull();
  await type('Search materials','copper');const cards=[...container.querySelectorAll('.aui-material-browser__item')];expect(cards).toHaveLength(2);
  expect(cards.some(card=>card.textContent.includes('Studio finish'))).toBe(true);
  await act(async()=>cards.find(card=>card.textContent.includes('Satin')).click());expect(values.a.color).toBe('#b87550');expect(container.querySelector('[aria-label="Appearance inspector"]')).toBeTruthy();
  await click('Model edges');await type('Object edge thickness',4);expect(values.a.edgeWidthPx).toBe(4);
- await click('Material');expect(container.querySelector('[aria-label="Search materials"]')).toBeTruthy();expect(values.a.color).toBe('#b87550');
+ expect(container.querySelector('[aria-label="Search materials"]')).toBeTruthy();expect(values.a.color).toBe('#b87550');
 });
 it('an explicit part property request returns to the selected part instead of a previously named target',async()=>{
  await select('Appearance target',JSON.stringify(['doc','b']));
@@ -55,7 +55,7 @@ it('saves modified material values, reuses them on another object, and removes o
 });
 it('multiselect changes only the edited property, reset restores defaults, and no selection cannot edit',async()=>{
  await act(async()=>selection.dispatch({type:'replace',items:[{id:'a',partId:'a',kind:'body',label:'Plate'},{id:'b',partId:'b',kind:'body',label:'Pin'}]}));
- expect(container.textContent).toContain('Mixed materials');await click('Appearance');await type('Appearance opacity',45);
+ expect(container.textContent).toContain('Mixed materials');await type('Appearance opacity',45);
  expect(values.a).toEqual({color:'#112233',edgeWidthPx:3,opacity:.45});expect(values.b).toEqual({color:'#224466',opacity:.45});
  await click('Use environment defaults');expect(values).toEqual({a:{},b:{}});
  await act(async()=>selection.dispatch({type:'clear'}));expect(container.querySelector('fieldset').disabled).toBe(true);

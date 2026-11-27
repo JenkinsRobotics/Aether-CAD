@@ -62,7 +62,7 @@ it('offers familiar style presets, independent axes and light direction without 
   await type('Key light azimuth',30); await type('Key light elevation',20);
   expect(appearance.snapshot()).toMatchObject({gridXAxisColor:'#aa0000',gridYAxisColor:'#00aa00',keyLightAzimuthDegrees:30,keyLightElevationDegrees:20});
   expect(container.querySelector('[aria-label="Object roughness"]')).toBeNull();
-  await click('Defaults');await click('Appearance'); await type('Object roughness',15);await click('Model edges'); await type('Object edge thickness',3);
+  await click('Defaults'); await type('Object roughness',15);await click('Model edges'); await type('Object edge thickness',3);
   expect(appearance.snapshot()).toMatchObject({roughness:.15,edgeWidthPx:3});
   await select('Environment preset','blender');
   expect(appearance.snapshot()).toMatchObject({bodyColor:'#b0b0b0',backgroundColor:'#393939',roughness:.8});
@@ -77,11 +77,11 @@ it('edits only selected objects, preserves untouched properties and resets their
   await act(async()=>{detach=objects.attach(viewer);cadSelection.dispatch({type:'replace',items:[{id:'a',partId:'a',kind:'body',label:'Plate'}]});});
   try {
     await click('Defaults'); await select('Appearance target','selection');
-    await click('Appearance');await type('Object roughness',23);await click('Model edges'); await type('Object edge thickness',3.5);
+    await type('Object roughness',23);await click('Model edges'); await type('Object edge thickness',3.5);
     expect(values.a).toEqual({color:'#aa0000',roughness:.23,edgeWidthPx:3.5}); expect(values.b).toEqual({color:'#00aa00'});
     expect(appearance.snapshot().roughness).toBe((await import('../../cad-appearance-store')).defaultCADAppearance.roughness); // the global recipe is untouched
     await act(async()=>cadSelection.dispatch({type:'replace',items:[{id:'a',partId:'a',kind:'body',label:'Plate'},{id:'b',partId:'b',kind:'body',label:'Pin'}]}));
-    await click('Appearance');await type('Appearance opacity',70);
+    await type('Appearance opacity',70);
     expect(values.a.opacity).toBe(.7);expect(values.b).toEqual({color:'#00aa00',opacity:.7});
     await click('Use environment defaults'); expect(values).toEqual({a:{},b:{}});
     await act(async()=>cadSelection.dispatch({type:'clear'}));

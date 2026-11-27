@@ -1,6 +1,6 @@
 import { AppearanceInspector, MaterialBrowser } from '@aether/ui/concept-widgets';
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { Button, Checkbox, ColorField, FieldRow, InspectorSection, SegmentedControl, SelectField, Slider, TextField } from '@aether/ui';
+import { Button, Checkbox, ColorField, FieldRow, InspectorSection, SelectField, Slider, TextField } from '@aether/ui';
 import { cadAppearance, type CADDisplayStyle } from '../../cad-appearance-store';
 import { cadObjectAppearance } from '../../cad-object-appearance';
 import { cadSelection } from '../../cad-selection-store';
@@ -17,7 +17,7 @@ export function ObjectAppearanceControls({initialTarget = 'defaults', selectionR
   const rows = useSyncExternalStore(cadObjectAppearance.subscribe, cadObjectAppearance.snapshot, cadObjectAppearance.snapshot);
   const selection = useSyncExternalStore(cadSelection.subscribe, cadSelection.snapshot, cadSelection.snapshot);
   const custom = useSyncExternalStore(cadMaterialPresets.subscribe,cadMaterialPresets.snapshot,cadMaterialPresets.snapshot);
-  const [target, setTarget] = useState(initialTarget), [tab,setTab] = useState('materials');
+  const [target, setTarget] = useState(initialTarget);
   const [preferredPreset,setPreferredPreset]=useState<string>();
   const [name,setName]=useState(''),[message,setMessage]=useState(''),[error,setError]=useState('');
   useEffect(() => {
@@ -47,7 +47,7 @@ export function ObjectAppearanceControls({initialTarget = 'defaults', selectionR
     if (value.edgeWidthPx !== undefined) cadAppearance.dispatch({ type: 'set-advanced', key: 'edgeWidthPx', value: value.edgeWidthPx });
     if (value.edgesVisible !== undefined) cadAppearance.dispatch({ type: 'set-edges-visible', visible: value.edgesVisible });
   };
-  const assign=(id:string)=>{const item=library.find(p=>p.id===id);if(!item||missing)return;change(item.values);setPreferredPreset(id);setTab('appearance');setMessage(`${item.name} applied to ${assignment}.`);};
+  const assign=(id:string)=>{const item=library.find(p=>p.id===id);if(!item||missing)return;change(item.values);setPreferredPreset(id);setMessage(`${item.name} applied to ${assignment}.`);};
   const mixed=targets.length>1 && targets.some(row=>!matchesMaterial(materialValues(resolvePartDisplay(base,row.value)),values));
   return <div aria-label="Object appearance controls">
     <InspectorSection title="Material properties" defaultOpen>
@@ -61,12 +61,13 @@ export function ObjectAppearanceControls({initialTarget = 'defaults', selectionR
       {targets.length > 1 && <p className="cad-form-note">{mixed?'Mixed materials. ':''}Showing {targets[0].name}. Individual adjustments change only that property on all {targets.length} selected objects.</p>}
     </InspectorSection>
     <fieldset disabled={missing} className="cad-material-fields">
-      <SegmentedControl ariaLabel="Material properties tabs" value={tab} options={[{id:'materials',label:'Material'},{id:'appearance',label:'Appearance'}]} onChange={setTab}/>
+      <InspectorSection title="Material" defaultOpen>
       <FieldRow label="Material"><SelectField aria-label="Render material" value={preset?.id??'custom'} options={[
         {value:'custom',label:'Custom appearance',disabled:true},...library.map(p=>({value:p.id,label:`${p.name} · ${p.finish}`})),
       ]} onChange={e=>assign(e.target.value)}/></FieldRow>
-      {tab==='materials' && <MaterialBrowser showTabs={false} materials={library} selectedID={preset?.id} usedIDs={used} assignmentLabel={assignment} onSelect={assign}/>}
-      {tab==='appearance' && <>
+      <MaterialBrowser showTabs={false} materials={library} selectedID={preset?.id} usedIDs={used} assignmentLabel={assignment} onSelect={assign}/>
+      </InspectorSection>
+      <>
         <AppearanceInspector key={target} showTessellation={false} value={{color:values.color,opacity:values.opacity*100,tessellation:'auto'}} onChange={value => {
           if (value.color.toLowerCase() !== values.color) change({color:value.color});
           if (value.opacity !== values.opacity*100) change({opacity:value.opacity/100});
@@ -88,13 +89,13 @@ export function ObjectAppearanceControls({initialTarget = 'defaults', selectionR
           <div className="cad-view-actions"><Button disabled={!name.trim()} onClick={()=>{try{setPreferredPreset(cadMaterialPresets.save(name,values));setMessage(`Saved “${name.trim()}” on this device.`);setName('');setError('');}catch(e){setError((e as Error).message);}}}>Save material</Button>
             {preset?.id.startsWith('custom:') && <Button onClick={()=>{try{cadMaterialPresets.remove(preset.id);setMessage('Removed from library. Current appearance kept.');setError('');}catch(e){setError((e as Error).message);}}}>Remove saved material</Button>}</div>
         </InspectorSection>
-      </>}
-      {tab==='appearance' && <InspectorSection title="Model edges" defaultOpen={false}>
+      </>
+      <InspectorSection title="Model edges" defaultOpen={false}>
         <Checkbox label="Show object edges" checked={defaults ? appearance.edgesVisible : (targets[0]?.value.edgesVisible ?? appearance.edgesVisible)} onChange={e => change({ edgesVisible: e.target.checked })} />
         <FieldRow label="Color"><ColorField ariaLabel="Object edge color" value={hex(r.edgeColor)} onChange={edgeColor => change({ edgeColor })} /></FieldRow>
         <FieldRow label="Opacity"><Slider ariaLabel="Object edge opacity" min={0} max={100} step={1} unit="%" value={appearance.displayStyle === 'hidden-line' ? 100 : r.edgeOpacity * 100} disabled={appearance.displayStyle === 'hidden-line'} onChange={value => change({ edgeOpacity: value / 100 })} /></FieldRow>
         <FieldRow label="Thickness"><Slider ariaLabel="Object edge thickness" min={.5} max={8} step={.25} unit="px" value={r.edgeWidth} onChange={edgeWidthPx => change({ edgeWidthPx })} /></FieldRow>
-      </InspectorSection>}
+      </InspectorSection>
       {!defaults && <Button onClick={() => {targets.forEach(row => cadObjectAppearance.change(row, {}, true));setMessage('Restored environment defaults.');}}>Use environment defaults</Button>}
     </fieldset>
     {message&&<p role="status">{message}</p>}{error&&<p role="alert">{error}</p>}

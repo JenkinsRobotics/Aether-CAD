@@ -26,9 +26,8 @@
 
 /* Consistent inner navigation and content rhythm for the four sidebar panels. */
 .cad-sidebar-panel { min-width: 0; display: flex; flex-direction: column; }
-.cad-sidebar-tabs { padding: 0 0 12px; }
-.cad-sidebar-tabs .aui-segmented-control { width: 100%; }
 .cad-sidebar-content { min-width: 0; }
-.cad-sidebar-content[hidden] { display: none; }
+/* Stacked panels in one object tab read as more sections: the same divider between them. */
+.cad-sidebar-content + .cad-sidebar-content { border-top: 1px solid var(--aether-color-border-subtle); margin-top: 12px; padding-top: 8px; }
 .cad-sidebar-analysis-actions { display: grid; gap: 8px; }
 .cad-sidebar-analysis-actions button { width: 100%; justify-content: flex-start; }

@@ -1,6 +1,5 @@
 /** The five standard object tabs, composed from the same shared panel controls. */
-import { useEffect, useState, type ReactNode } from 'react';
-import { SegmentedControl } from '@aether/ui';
+import { useEffect, useRef, type ReactNode } from 'react';
 import '../CADInspector.css';
 
 // Object tab (StandardAppShell id) → the CAD panel requests it answers.
@@ -17,21 +16,19 @@ export function rightSidebarGroup(id: string): string {
   return Object.entries(rightSidebarGroups).find(([, children]) => children.some(child => child === id))?.[0] ?? id;
 }
 
+/** One object tab's content: its panels' sections, one after another, under the shell's header. No sub-tab strip
+ *  (Properties Studio standard, Jonathan 2026-11-27); a request for one panel scrolls it into view. */
 export function RightSidebarPanel({ label, tabs, request }: {
   label: string;
   tabs: {id: string; label: string; content: ReactNode}[];
   request: {id: string; sequence: number};
 }) {
-  const [active, setActive] = useState(tabs[0].id);
+  const root = useRef<HTMLElement>(null);
   useEffect(() => {
-    if (tabs.some(tab => tab.id === request.id)) setActive(request.id);
+    if (request.sequence) root.current?.querySelector<HTMLElement>(`[data-cad-panel="${request.id}"]`)?.scrollIntoView?.({block: 'start', behavior: 'smooth'});
   }, [request.id, request.sequence]);
-  return <section className="cad-sidebar-panel" aria-label={label}>
-    {tabs.length > 1 && <div className="cad-sidebar-tabs">
-      <SegmentedControl variant="panel" ariaLabel={`${label} tabs`} value={active}
-        options={tabs.map(({id,label})=>({id,label}))} onChange={setActive}/>
-    </div>}
-    {tabs.map(tab => <div key={tab.id} hidden={active !== tab.id} className="cad-sidebar-content" aria-label={tab.label}>
+  return <section ref={root} className="cad-sidebar-panel" aria-label={label}>
+    {tabs.map(tab => <div key={tab.id} data-cad-panel={tab.id} className="cad-sidebar-content" aria-label={tab.label}>
       {tab.content}
     </div>)}
   </section>;

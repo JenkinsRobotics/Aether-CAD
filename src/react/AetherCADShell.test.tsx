@@ -136,7 +136,9 @@ describe("AetherCADShell", () => {
     expect(html).toContain('aria-label="Rebuild workbench"');
     expect(html).not.toContain('aria-label="Model placement"');
     expect(html).toContain("Features and parts");
-    expect(html).toContain('aria-label="Properties tabs"');
+    // Object tabs stack their panels' sections: no sub-tab strip inside a tab.
+    expect(html).not.toContain('aria-label="Properties tabs"');
+    expect(html).toContain('class="cad-sidebar-panel"');
     expect(html).toContain('aria-label="History"');
     expect(html).toContain('aria-label="Workspace modes"');
   });

@@ -1,4 +1,6 @@
 import { RightSidebarPanel, rightSidebarGroup } from './panels/right-sidebar';
+import { findTreeNode } from './panels/shared';
+import { cadWorkspace } from '../cad-workspace-store';
 import { CADSaveGuard } from './CADSaveGuard';
 import { CADShareDocument } from "./CADShareDocument";
 import { CADDocumentControls } from "./CADDocumentControls";
@@ -344,6 +346,10 @@ export function AetherCADShell() {
   const studioHosted = isStudioHosted();
 
   const [rightRequest, setRightRequest] = useState({id: "inspector", sequence: 0});
+  // The right tray's header names what its tabs are about: the one selected item, else the open document.
+  const itemWorkspace = useSyncExternalStore(cadWorkspace.subscribe, cadWorkspace.snapshot, cadWorkspace.snapshot);
+  const selectedItem = itemWorkspace.selectedItemIDs.size === 1 ? findTreeNode(itemWorkspace.itemNodes, [...itemWorkspace.selectedItemIDs][0]) : null;
+  const selectionName = selectedItem?.label ?? (itemWorkspace.selectedItemIDs.size > 1 ? `${itemWorkspace.selectedItemIDs.size} items` : presentation.partOpen ? presentation.documentName : undefined);
   // The tree and the right tray's open/closed state persist in the presentation store (saved
   // layouts): `browser` is the item tree; `inspector` is whichever object tab is open.
   const rightOpen = OBJECT_TAB_IDS.some(id => shown(panelPositions, id));
@@ -476,6 +482,7 @@ export function AetherCADShell() {
           history={<CADHistoryPanel key={documentConnection?.key ?? presentation.documentName}/>} historyTabStorageKey="aether-cad.history-tab"
           files={{ local: { label: "This design", icon: <AetherIcon name="cube" />, content: documentConnection ? <CADDocumentTabs connection={documentConnection} variant="browser"/> : null },
             drive: documentConnection ? <CADDrive documentID={documentID} connection={documentConnection}/> : null }}
+          selection={selectionName ? { name: selectionName } : undefined}
           objectTabs={{
             inspector: <RightSidebarPanel label="Inspector" request={rightRequest} tabs={[
               {id:"inspect",label:"Analysis",content:<InspectPanel active/>},
