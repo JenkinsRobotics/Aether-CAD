@@ -1,7 +1,7 @@
 {
   "name": "aether-cad",
   "private": true,
-  "version": "0.1.0-alpha.1",
+  "version": "0.2.0-alpha.1",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
@@ -14,7 +14,9 @@
     "build:automation": "node scripts/build-automation.mjs",
     "test:headless": "npm run build:automation && node scripts/verify-headless-kernel.mjs",
     "desktop:start": "electron desktop",
+    "desktop:launch": "open 'Aether CAD.app'",
     "desktop:service": "python3 desktop/build-service.py",
+    "desktop:refresh": "npm run build && ([ -x .venv-desktop/bin/python ] && .venv-desktop/bin/python desktop/build-service.py || python3 desktop/build-service.py)",
     "desktop:package": "electron-builder --config desktop/electron-builder.json --publish never",
     "desktop:test": "node --test desktop/server.test.cjs"
   },
@@ -23,9 +25,9 @@
     "@aether/core": "file:./aether-engine",
     "@aether/files": "file:vendor/aether-files-0.1.0-alpha.2.tgz",
     "@aether/protocol": "file:vendor/aether-protocol-0.1.0-alpha.12.tgz",
-    "@aether/session": "file:vendor/aether-session-0.2.0-alpha.192.home.6.tgz",
+    "@aether/session": "file:vendor/aether-session-0.2.0-alpha.192.home.8.tgz",
     "@aether/sketch": "file:vendor/aether-sketch-0.2.0-alpha.4.tgz",
-    "@aether/ui": "file:vendor/aether-ui-0.2.0-alpha.299.tgz",
+    "@aether/ui": "file:vendor/aether-ui-0.2.0-alpha.302.tgz",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "three": "^0.180.0",
