@@ -107,9 +107,10 @@ try {
       .getByRole("link", { name: "Open " + example.name, exact: true })
       .click();
     await rendered();
+    // No pop-up over an example (Jonathan, 2026-12-01): open, save and assemblies are on the Examples page.
     await expect(
       page.getByRole("complementary", { name: "Example file" }),
-    ).toBeVisible();
+    ).toHaveCount(0);
     assert.equal(
       writes.length,
       before,
@@ -148,9 +149,7 @@ try {
       await page.waitForTimeout(500);
     }
     for (const configuration of example.configurations?.slice(1) ?? []) {
-      await page
-        .getByRole("combobox", { name: "Example assembly", exact: true })
-        .selectOption(configuration.id);
+      await page.goto(origin + "/cad/index.html?editor=1&example=" + encodeURIComponent(example.id) + "&assembly=" + encodeURIComponent(configuration.id));
       await page.waitForURL(
         (url) => url.searchParams.get("assembly") === configuration.id,
       );
@@ -187,12 +186,14 @@ try {
         "Switching configurations must remain read only",
       );
     }
-    const activeAssembly = new URL(page.url()).searchParams.get("assembly");
+    // Saving from the Examples page copies the example's default assembly.
+    const activeAssembly = example.assemblyId ?? null;
     if (thumbnailsOnly) {
       await page.goto(origin + "/cad/?examples=1");
       continue;
     }
-    await page
+    await page.goto(origin + "/cad/?examples=1");
+    await page.locator("article", { has: page.getByRole("link", { name: "Open " + example.name, exact: true }) })
       .getByRole("button", { name: "Save to My files", exact: true })
       .click();
     await page.waitForURL((url) => url.searchParams.has("document"), {

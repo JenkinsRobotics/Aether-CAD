@@ -3,14 +3,12 @@ import {
   ApplicationHomeFrame,
   RailShell,
   Button,
-  AetherIcon,
   TextField,
 } from "@aether/ui";
 import { isStudioExampleHosted as isStudioHosted } from "./runtime";
 import { cadExamples, exampleAsset, type CADExample } from "./catalog";
 import { saveExample } from "./save-example";
 import "./examples.css";
-import { cadCommands } from "../../core/cad-command-registry";
 
 export function ExamplesPage() {
   const [search, setSearch] = useState(""),
@@ -194,91 +192,5 @@ export function ExamplesPage() {
       </main>
       </RailShell>
     </ApplicationHomeFrame>
-  );
-}
-
-export function ExampleBanner() {
-  const [busy, setBusy] = useState(false),
-    [error, setError] = useState("");
-  const example = cadExamples.find(
-    (item) => item.id === new URLSearchParams(location.search).get("example"),
-  );
-  if (!example)
-    return (
-      <aside className="cad-example-banner" role="alert">
-        This example is not available.{" "}
-        <a href="./?examples=1">Browse examples</a>
-      </aside>
-    );
-  return (
-    <aside className="cad-example-banner" aria-label="Example file">
-      <AetherIcon name="file-project" />
-      <span>
-        <strong>{example.name}</strong> · Example preview
-      </span>
-      {example.configurations && example.configurations.length > 1 && (
-        <select
-          aria-label="Example assembly"
-          value={
-            new URLSearchParams(location.search).get("assembly") ??
-            example.assemblyId
-          }
-          onChange={(event) =>
-            location.assign(
-              `./index.html?editor=1&example=${encodeURIComponent(example.id)}&assembly=${encodeURIComponent(event.target.value)}`,
-            )
-          }
-        >
-          {example.configurations.map((configuration) => (
-            <option key={configuration.id} value={configuration.id}>
-              {configuration.name}
-            </option>
-          ))}
-        </select>
-      )}
-      {example.motion &&
-        (!example.configurations ||
-          example.configurations.find(
-            (c) =>
-              c.id ===
-              (new URLSearchParams(location.search).get("assembly") ??
-                example.assemblyId),
-          )?.movable) && (
-          <Button onClick={() => cadCommands.execute("assembly-motion-study")}>
-            Motion study
-          </Button>
-        )}
-      <Button onClick={() => location.assign("./?examples=1")}>
-        All examples
-      </Button>
-      <Button
-        primary
-        disabled={busy}
-        onClick={async () => {
-          setBusy(true);
-          setError("");
-          try {
-            const url = await saveExample(
-              example,
-              new URLSearchParams(location.search).get("assembly") ??
-                example.assemblyId,
-              new URLSearchParams(location.search).get("part") ?? undefined,
-            );
-            if (url) location.assign(url);
-          } catch (e) {
-            setError(e instanceof Error ? e.message : String(e));
-          } finally {
-            setBusy(false);
-          }
-        }}
-      >
-        {busy
-          ? "Saving…"
-          : isStudioHosted()
-            ? "Save to My files"
-            : "Download .acad"}
-      </Button>
-      {error && <span role="alert">{error}</span>}
-    </aside>
   );
 }

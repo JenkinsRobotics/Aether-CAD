@@ -1,5 +1,5 @@
 import {Home} from '../ui/home/Home';
-import { ExamplesPage, ExampleBanner } from './examples/ExamplesPage';
+import { ExamplesPage } from './examples/ExamplesPage';
 import {shouldShowHome} from '@aether/session/home/runtime';
 import "@aether/ui/tokens.css";
 import "@aether/ui/widgets.css";
@@ -16,7 +16,6 @@ if (!app) throw new Error("Missing #app root");
 // A recovery link is an explicit editor route, even before its first save.
 const home = shouldShowHome(['example', 'draft']);
 const examples = new URLSearchParams(location.search).has('examples');
-const example = new URLSearchParams(location.search).has('example');
 const harnessDemo = new URLSearchParams(location.search).get("demo") === "harness";
 if (examples) {
   createRoot(app).render(<StrictMode><ExamplesPage /></StrictMode>);
@@ -27,7 +26,7 @@ if (examples) {
     createRoot(app).render(<StrictMode><HarnessApp /></StrictMode>);
   });
 } else {
-  flushSync(() => { createRoot(app).render(<StrictMode><AetherCADShell />{example&&<ExampleBanner/>}</StrictMode>); });
+  flushSync(() => { createRoot(app).render(<StrictMode><AetherCADShell /></StrictMode>); });
 }
 
 // The existing CAD controller binds after React commits the stable shell.

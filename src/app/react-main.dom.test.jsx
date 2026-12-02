@@ -14,7 +14,7 @@ vi.mock('react-dom/client', async importOriginal => {
 vi.mock('../ui/home/Home', () => ({ Home: () => <main>CAD Home</main> }));
 vi.mock('../ui/AetherCADShell', () => ({ AetherCADShell: () => <main>CAD Editor</main> }));
 vi.mock('./examples/ExamplesPage', () => ({
-  ExamplesPage: () => <main>CAD Examples</main>, ExampleBanner: () => <aside>Example</aside>,
+  ExamplesPage: () => <main>CAD Examples</main>,
 }));
 vi.mock('../ui/harness-demo/HarnessApp', () => ({ HarnessApp: () => <main>CAD Harness</main> }));
 
