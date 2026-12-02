@@ -2,8 +2,11 @@ const { app, BrowserWindow, dialog, shell, session } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs/promises');
 const { startServer } = require('./server.cjs');
+const { navigationGuard } = require('./navigation.cjs');
 
 let runtime;
+const allowedNavigation = navigationGuard(() => runtime?.origin);
+const studioServers = allowedNavigation.servers;
 
 /** Marks the page as drawn under the title bar, then centres the window's buttons on its header (home and editor
  *  headers differ in height). The page's own header is the drag region. */
@@ -28,13 +31,13 @@ if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('web-contents-created', (_event, contents) => {
     contents.setWindowOpenHandler(({url}) => {
-      if (url === 'about:blank' || (runtime && new URL(url).origin === runtime.origin)) {
+      if (url === 'about:blank' || (runtime && new URL(url).origin === runtime.origin) || studioServers.has(new URL(url).origin)) {
         return {action:'allow', overrideBrowserWindowOptions:{webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false}}};
       }
       if (/^https:\/\//.test(url)) void shell.openExternal(url);
       return {action:'deny'};
     });
-    contents.on('will-navigate', (event,url) => { if (url !== 'about:blank' && new URL(url).origin !== runtime?.origin) event.preventDefault(); });
+    contents.on('will-navigate', (event,url) => { if (!allowedNavigation(url)) event.preventDefault(); });
   });
   app.on('second-instance', () => { const win = BrowserWindow.getAllWindows()[0]; if (win) { win.restore(); win.focus(); } });
   app.whenReady().then(async () => {
