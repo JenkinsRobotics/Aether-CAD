@@ -2,7 +2,7 @@
 // NexusUI's app_window does with pywebview. Aether UI's StudioWindowChrome draws the page under the title bar and lets
 // its header drag the window. When an Aether Studio server answers, the window shows the server's CAD (sign-in, Drive,
 // account); otherwise this computer's copy, served by desktop/runtime.cjs, with files in a folder the person chooses
-// (folders.js). Electron remains only for the Windows installer.
+// (folders.js). Windows has its own Tauri app (desktop/windows).
 import AppKit
 import WebKit
 

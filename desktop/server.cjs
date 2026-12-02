@@ -24,7 +24,7 @@ async function startServer({ root, service, node, port = 0 }) {
         let bytes = 0; const chunks = [];
         for await (const chunk of request) { bytes += chunk.length; if (bytes > 16 * 1024 * 1024) return reply(413, { error: 'CAD request too large.' }); chunks.push(chunk); }
         const arguments_ = JSON.parse(Buffer.concat(chunks));
-        const child = spawn(service, [node], { windowsHide: true, env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' }, stdio: ['pipe', 'pipe', 'pipe'] });
+        const child = spawn(service, [node], { windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
         children.add(child);
         let done = false, output = '', length = 0;
         const finish = (status, body) => { if (done) return; done = true; clearTimeout(timer); children.delete(child); reply(status, body); };

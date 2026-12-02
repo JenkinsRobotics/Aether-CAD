@@ -145,11 +145,11 @@ checkout.** Read [MIGRATION.md](docs/releases/MIGRATION.md) before switching dev
 
 ## Repository layout
 
-- `Aether CAD.app` — Double-click macOS launcher for the local desktop app (runs Electron against `dist/` and `build/desktop-service/`).
+- `Aether CAD.app` — the macOS desktop app (Swift on the system's WebKit; build it with `npm run desktop:mac`).
 - `docs/` — All documentation: architecture, file formats, release guides, roadmaps, benchmarks, and AI-agent notes ([docs/README.md](docs/README.md)).
 - `aether-engine/` — Core parametric geometry engine (OpenCASCADE WASM, document contracts, sketch solver, drawing projection).
 - `src/` — Frontend application organized by domain (`app/`, `core/`, `ui/`, `modeling/`, `sketch/`, `assembly/`, `drawing/`, `viewport/`, `document/`, `ai/`, `automation/`).
-- `desktop/` — Standalone Electron desktop wrapper and installer configuration ([desktop/README.md](desktop/README.md)).
+- `desktop/` — The desktop apps: macOS (Swift, `desktop/mac`) and Windows (Tauri, `desktop/windows`) ([desktop/README.md](desktop/README.md)).
 - `service/` — Python worker and headless CAD automation runtime.
 - `examples/`, `public/`, `assets/`, `gallery/`, `scripts/`, `tools/`, `vendor/` — Examples, static assets, branding, verification tooling, and pinned packages.
 
@@ -178,8 +178,8 @@ npm test                               # unit tests
 npm --prefix aether-engine test        # engine tests
 python3 -m pip install pyinstaller==6.16.0
 python3 desktop/build-service.py       # the local CAD service the desktop app starts
-npm run desktop:start                  # the standalone app, from dist/ (run `npm run build` after source changes)
-npm run desktop:package -- --mac --arm64   # installer in build/installers; see desktop/README.md
+npm run desktop:start                  # the Windows (Tauri) app, from dist/ (run `npm run build` after source changes)
+npm run desktop:mac                    # the Mac app, Aether CAD.app; npm run desktop:package makes the Windows installer
 ```
 
 The browser checks in `scripts/verify-*.mjs` need Playwright. They look for it in a sibling Studio checkout unless told
@@ -190,8 +190,7 @@ npm install --no-save --ignore-scripts @playwright/test@1.65.0
 AETHER_PLAYWRIGHT_PACKAGE="$PWD/package.json" node scripts/verify-desktop.mjs
 ```
 
-Electron downloads its program the first time `npm run desktop:start` runs (it needs the internet once). Start the app
-once, or run `node node_modules/electron/install.js`, before `verify-desktop.mjs` in a new clone.
+`verify-desktop.mjs` drives the Windows app and runs on Windows only.
 
 `npm run dev` proxies `/api` and `/icons` to a Studio server (`AETHER_DEV_SERVER`, default `https://localhost:8780`);
 without one, use `npm run desktop:start` or `npm run dev:test-window`. Scripts under `scripts/examples/collection/`

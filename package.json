@@ -13,13 +13,13 @@
     "smoke:browser": "node scripts/e2e-import.mjs",
     "build:automation": "node scripts/build-automation.mjs",
     "test:headless": "npm run build:automation && node scripts/verify-headless-kernel.mjs",
-    "desktop:start": "electron desktop",
+    "desktop:start": "cargo run --manifest-path desktop/windows/Cargo.toml",
     "desktop:launch": "open 'Aether CAD.app'",
     "desktop:mac": "zsh desktop/mac/build.sh",
     "desktop:service": "python3 desktop/build-service.py",
     "desktop:refresh": "npm run build && ([ -x .venv-desktop/bin/python ] && .venv-desktop/bin/python desktop/build-service.py || python3 desktop/build-service.py)",
-    "desktop:package": "electron-builder --config desktop/electron-builder.json --publish never",
-    "desktop:test": "node --test desktop/server.test.cjs desktop/navigation.test.cjs"
+    "desktop:package": "node -e \"const fs=require('fs');fs.mkdirSync('build/desktop-node',{recursive:true});fs.copyFileSync(process.execPath,'build/desktop-node/'+require('path').basename(process.execPath))\" && tauri build",
+    "desktop:test": "node --test desktop/server.test.cjs && cargo test --manifest-path desktop/windows/Cargo.toml"
   },
   "dependencies": {
     "@aether/assets": "file:vendor/aether-assets-0.2.0-alpha.32.tgz",
@@ -35,12 +35,11 @@
     "three-mesh-bvh": "0.9.17"
   },
   "devDependencies": {
+    "@tauri-apps/cli": "2.13.0",
     "@types/node": "^22.20.1",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@types/three": "^0.180.0",
-    "electron": "45.2.3",
-    "electron-builder": "26.18.0",
     "jsdom": "^25.0.1",
     "typescript": "^5.9.2",
     "vite": "^7.1.7",

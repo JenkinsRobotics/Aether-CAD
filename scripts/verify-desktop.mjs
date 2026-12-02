@@ -4,19 +4,27 @@ import { fileURLToPath } from 'node:url';
 import { mkdtemp, mkdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
+import { spawn } from 'node:child_process';
 import { partDocumentBase64 } from './browser/document-fixture.mjs';
 
-const { _electron, expect } = createRequire(process.env.AETHER_PLAYWRIGHT_PACKAGE ?? fileURLToPath(new URL('../../AetherStudio/core/files/package.json', import.meta.url)))('@playwright/test');
+const { chromium, expect } = createRequire(process.env.AETHER_PLAYWRIGHT_PACKAGE ?? fileURLToPath(new URL('../../AetherStudio/core/files/package.json', import.meta.url)))('@playwright/test');
 const profile = await mkdtemp(tmpdir() + '/aether-offline-');
 const evidence = resolve('build/desktop-smoke');
 await mkdir(evidence, { recursive: true });
-const app = await _electron.launch({ executablePath: process.env.AETHER_DESKTOP_EXECUTABLE || process.env.AETHER_DESKTOP_DEV_EXECUTABLE || resolve('node_modules/electron/dist/Electron.app/Contents/MacOS/Electron'),
-  args: process.env.AETHER_DESKTOP_EXECUTABLE ? [] : ['desktop'], env: { ...process.env, AETHER_DESKTOP_TEST_PROFILE: profile } });
+// The Windows app (desktop/windows, Tauri on WebView2), driven through WebView2's debugging port. Windows only.
+const app = spawn(process.env.AETHER_DESKTOP_EXECUTABLE || resolve('desktop/windows/target/release/aether-cad.exe'), [],
+  { env: { ...process.env, AETHER_DESKTOP_TEST_PROFILE: profile, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=9229' } });
+let browser;
+for (let tries = 0; !browser; tries++) {
+  try { browser = await chromium.connectOverCDP('http://127.0.0.1:9229'); }
+  catch (error) { if (tries > 60) throw error; await new Promise(done => setTimeout(done, 1000)); }
+}
 const errors = [];
 let page;
 try {
-  await app.context().route(/^https?:\/\/(?!127\.0\.0\.1[:/])/, route => route.abort());
-  page = await app.firstWindow();
+  const context = browser.contexts()[0];
+  await context.route(/^https?:\/\/(?!127\.0\.0\.1[:/])/, route => route.abort());
+  page = context.pages()[0] ?? await context.waitForEvent('page');
   page.on('pageerror', error => errors.push(error.stack || error.message));
   await expect(page.getByRole('heading', { name: 'Get started', exact: true })).toBeVisible({timeout:60000});
   const origin = new URL(page.url()).origin;
@@ -103,4 +111,4 @@ try {
     await writeFile(resolve(evidence,'failure.json'),JSON.stringify({error:String(error),errors,url:page.url(),body:await page.locator('body').innerText()},null,2));
   }
   throw error;
-} finally { await app.close(); }
+} finally { await browser?.close(); app.kill(); }

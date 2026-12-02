@@ -7,14 +7,8 @@ permissions:
   contents: read
 jobs:
   build:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { os: macos-15, target: '--mac --arm64', executable: 'build/installers/mac-arm64/Aether CAD.app/Contents/MacOS/Aether CAD' }
-          - { os: macos-15-intel, target: '--mac --x64', executable: 'build/installers/mac/Aether CAD.app/Contents/MacOS/Aether CAD' }
-          - { os: windows-latest, target: '--win --x64', executable: 'build/installers/win-unpacked/Aether CAD.exe' }
-    runs-on: ${{ matrix.os }}
+    # Windows only: the Mac app is the Swift app in desktop/mac, not yet packaged here.
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
         with:
@@ -35,26 +29,27 @@ jobs:
       - run: npx vitest run src/document/local-project.test.ts
       - run: python -m pip install pyinstaller==6.16.0
       - run: python desktop/build-service.py
-      - run: npm run desktop:package -- ${{ matrix.target }}
-        env:
-          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - run: npm run desktop:package
+      - name: Name the installer for the release
+        shell: bash
+        run: |
+          mkdir -p build/installers
+          cp desktop/windows/target/release/bundle/nsis/*-setup.exe "build/installers/Aether-CAD-$(node -p "require('./desktop/windows/tauri.conf.json').version")-win-x64.exe"
       - run: npm install --no-save --ignore-scripts @playwright/test@1.65.0
       - run: node scripts/verify-desktop.mjs
         env:
-          AETHER_DESKTOP_ALLOW_NO_GPU: ${{ matrix.os == 'macos-15-intel' && '1' || '0' }}
+          AETHER_DESKTOP_ALLOW_NO_GPU: '0'
           AETHER_PLAYWRIGHT_PACKAGE: ${{ github.workspace }}/package.json
-          AETHER_DESKTOP_EXECUTABLE: ${{ github.workspace }}/${{ matrix.executable }}
+          AETHER_DESKTOP_EXECUTABLE: ${{ github.workspace }}/desktop/windows/target/release/aether-cad.exe
       - uses: actions/upload-artifact@v4
         with:
-          name: Aether-CAD-${{ matrix.os }}
-          path: |
-            build/installers/*.dmg
-            build/installers/*.exe
+          name: Aether-CAD-windows
+          path: build/installers/*.exe
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: offline-evidence-${{ matrix.os }}
+          name: offline-evidence-windows
           path: build/desktop-smoke
   draft:
     if: startsWith(github.ref, 'refs/tags/desktop-v')
@@ -77,5 +72,5 @@ jobs:
           cd installers
           RELEASE_FLAGS=""
           case "$RELEASE_TAG" in *-alpha.*|*-beta.*|*-rc.*) RELEASE_FLAGS="--prerelease" ;; esac
-          sha256sum *.dmg *.exe > SHA256SUMS.txt
-          gh release create "$RELEASE_TAG" *.dmg *.exe SHA256SUMS.txt --verify-tag --draft $RELEASE_FLAGS --title "Aether CAD ${RELEASE_TAG#desktop-v}" --notes "Standalone CAD installers. Same editor and modeling engine as hosted CAD. Mac builds are ad-hoc signed, not notarized; Windows builds are unsigned. Packaged-app automated offline edit/save/reopen checks passed on all three platforms. Intel Mac CI has no usable GPU, so Intel viewport rendering still requires hardware acceptance testing. Native folder dialogs and installation/uninstallation still need teammate acceptance testing. Studio Server installation is not included."
+          sha256sum *.exe > SHA256SUMS.txt
+          gh release create "$RELEASE_TAG" *.exe SHA256SUMS.txt --verify-tag --draft $RELEASE_FLAGS --title "Aether CAD ${RELEASE_TAG#desktop-v}" --notes "Standalone CAD for Windows. Same editor and modeling engine as hosted CAD. The installer is unsigned. The packaged-app automated offline edit/save/reopen check passed. The native folder dialog and installation/uninstallation still need teammate acceptance testing. The Mac app is not packaged yet. Studio Server installation is not included."

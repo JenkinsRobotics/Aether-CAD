@@ -36,3 +36,6 @@ public/engine/solidcraft/*.d.ts
 /solidcraft-main-2.zip
 /Aether CAD.app/Contents/MacOS/AetherCAD
 /Aether CAD.app/Contents/_CodeSignature/
+# The Windows app (Tauri): its build output
+/desktop/windows/target/
+/desktop/windows/gen/

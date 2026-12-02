@@ -26,7 +26,7 @@ jobs:
           assert release['isDraft'] and release['tagName']==tag
           names={a['name'] for a in release['assets']}
           version=tag.removeprefix('desktop-v')
-          expected={f'Aether-CAD-{version}-{platform}' for platform in ('mac-arm64.dmg','mac-x64.dmg','win-x64.exe')}
+          expected={f'Aether-CAD-{version}-win-x64.exe'}
           assert expected | {'SHA256SUMS.txt'} <= names, 'Missing platform installers/checksums'
           runs=json.load(open('checks.json'))['workflow_runs']
           assert any(r['conclusion']=='success' for r in runs), 'Installer qualification has not passed'
