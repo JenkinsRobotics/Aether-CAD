@@ -1,7 +1,7 @@
 import { useState } from "react";
 import {
   ApplicationHomeFrame,
-  ApplicationSidebar,
+  RailShell,
   Button,
   AetherIcon,
   TextField,
@@ -41,27 +41,17 @@ export function ExamplesPage() {
       design="studio"
       className="cad-examples"
     >
-      <ApplicationSidebar
+      {/* The rail frame, as on the CAD home (Aether UI RailShell). */}
+      <RailShell
         id="cad-library"
-        variant="captioned"
-        name="Aether CAD"
-        app="cad"
+        brand={{ name: "Aether CAD", app: "cad" }}
+        current="examples"
+        header={{}}
         sections={[
-          {
-            id: "library",
-            title: "Library",
-            items: [
-              { id: "home", label: "Home", icon: "home", href: "./" },
-              {
-                id: "examples",
-                label: "Examples",
-                icon: "file-project",
-                current: true,
-              },
-            ],
-          },
+          { id: "library", title: "Library", icon: "home", items: [{ id: "home", label: "Home", icon: "home", href: "./" }] },
+          { id: "product", title: "Aether CAD", items: [{ id: "examples", label: "Examples", icon: "file-project" }] },
         ]}
-      />
+      >
       <main className="cad-examples-main">
         <header>
           <div>
@@ -199,6 +189,7 @@ export function ExamplesPage() {
           </a>
         </p>
       </main>
+      </RailShell>
     </ApplicationHomeFrame>
   );
 }

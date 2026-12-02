@@ -4,6 +4,25 @@ const fs = require('node:fs/promises');
 const { startServer } = require('./server.cjs');
 
 let runtime;
+
+/** Marks the page as drawn under the title bar, then centres the window's buttons on its header (home and editor
+ *  headers differ in height). The page's own header is the drag region. */
+async function drawUnderTitleBar(win) {
+  try {
+    const middle = await win.webContents.executeJavaScript(`new Promise(done => {
+      document.documentElement.dataset.aetherNativeWindow = "true";
+      let tries = 0;
+      const look = () => {
+        const bar = document.querySelector("[data-aether-window-drag-region]");
+        if (bar) { const box = bar.getBoundingClientRect(); return done(Math.round(box.top + box.height / 2)); }
+        if (++tries > 50) return done(19);
+        setTimeout(look, 100);
+      };
+      requestAnimationFrame(look);
+    })`);
+    if (!win.isDestroyed()) win.setWindowButtonPosition({ x: 16, y: Math.max(6, middle - 7) });
+  } catch { /* the window still works with its buttons where they are */ }
+}
 if (process.env.AETHER_DESKTOP_TEST_PROFILE) app.setPath('userData', process.env.AETHER_DESKTOP_TEST_PROFILE);
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
@@ -33,7 +52,11 @@ else {
     if (process.platform === 'darwin' && !app.isPackaged && app.dock) {
       try { app.dock.setIcon(iconPath); } catch {}
     }
-    const win = new BrowserWindow({ width: 1440, height: 960, minWidth: 900, minHeight: 600, title: 'Aether CAD', icon: app.isPackaged ? undefined : iconPath, webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false } });
+    // macOS: the page draws under the title bar (Aether UI's native window, NexusUI's method): the header sits beside
+    // the window's buttons and drags the window. Elsewhere the window keeps its ordinary title bar.
+    const underTitleBar = process.platform === 'darwin' ? { titleBarStyle: 'hidden', trafficLightPosition: { x: 16, y: 13 }, backgroundColor: '#131416' } : {};
+    const win = new BrowserWindow({ width: 1440, height: 960, minWidth: 900, minHeight: 600, title: 'Aether CAD', icon: app.isPackaged ? undefined : iconPath, ...underTitleBar, webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false } });
+    if (process.platform === 'darwin') win.webContents.on('dom-ready', () => { void drawUnderTitleBar(win); });
     await win.loadURL(runtime.origin + '/cad/');
   }).catch(error => { dialog.showErrorBox('Aether CAD could not start', error.message); app.quit(); });
   app.on('window-all-closed', () => app.quit());
