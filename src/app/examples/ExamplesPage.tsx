@@ -47,9 +47,12 @@ export function ExamplesPage() {
         brand={{ name: "Aether CAD", app: "cad" }}
         current="examples"
         header={{}}
+        profile={{ name: "Local", detail: "Not signed in", connection: "local" }}
         sections={[
-          { id: "library", title: "Library", icon: "home", items: [{ id: "home", label: "Home", icon: "home", href: "./" }] },
-          { id: "product", title: "Aether CAD", items: [{ id: "examples", label: "Examples", icon: "file-project" }] },
+          { id: "view:home", title: "Home", icon: "home", items: [{ id: "home", label: "Home", icon: "home", hidden: true, onSelect: () => location.assign("./") }] },
+          { id: "view:personal", title: "My files", icon: "folder", items: [{ id: "personal", label: "My files", icon: "folder", hidden: true, onSelect: () => location.assign("./") }] },
+          { id: "product:examples", title: "Examples", icon: "file-project", divider: true, items: [{ id: "examples", label: "Examples", icon: "file-project", hidden: true }] },
+          { id: "settings", title: "Settings", icon: "settings", bottom: true, items: [{ id: "settings", label: "Settings", icon: "settings", hidden: true, onSelect: () => location.assign("./?settings=general") }] },
         ]}
       >
       <main className="cad-examples-main">
