@@ -100,9 +100,9 @@ try {
     checks.push('explicit-create-open-and-home');
   }
   await home('/cad/');
-  await page.getByRole('button', { name: 'Examples', exact: true }).click();
+  await page.getByRole('button', { name: 'Examples section', exact: true }).click();   // the home's rail (2026-12-01)
   await expect(page.getByRole('heading', { name: 'Examples', exact: true })).toBeVisible();
-  await page.getByRole('link', { name: 'Home', exact: true }).click();
+  await page.getByRole('button', { name: 'Home section', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Get started', exact: true })).toBeVisible();
   checks.push('examples-and-home');
   await page.screenshot({ path: join(evidence, 'cad-home.png') });

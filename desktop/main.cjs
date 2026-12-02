@@ -73,13 +73,20 @@ else {
     if (process.platform === 'darwin') win.webContents.on('dom-ready', () => { void drawUnderTitleBar(win); });
     // Same application, either place: on the server the window shows the server's CAD (as a browser does: its
     // sidebar, Drive files and sign-in); otherwise this computer's. It reopens where it was when it closed.
+    // Only leaving a server for this computer (Work locally) is a choice to stay local; starting local because no
+    // server answered is not.
+    let shownOrigin = null;
     win.webContents.on('did-navigate', (_event, url) => {
       const origin = new URL(url).origin, userData = app.getPath('userData');
       if (studioServers.has(origin)) writeSaved(userData, { origin, connected: true });
-      else if (origin === runtime.origin) { const saved = readSaved(userData); if (saved?.connected) writeSaved(userData, { ...saved, connected: false }); }
+      else if (origin === runtime.origin && shownOrigin && studioServers.has(shownOrigin)) { const saved = readSaved(userData); if (saved) writeSaved(userData, { ...saved, connected: false }); }
+      shownOrigin = origin;
     });
     const local = runtime.origin + '/cad/';
-    if (savedServer?.connected && await serverAnswers(savedServer.origin)) await win.loadURL(`${savedServer.origin}/cad/?local=${encodeURIComponent(local)}`);
+    // A server that answers is used (the server it was last connected to, else the office server), unless the
+    // person chose Work locally there last time.
+    const server = savedServer?.origin ?? DEFAULT_SERVER;
+    if (savedServer?.connected !== false && await serverAnswers(server)) { studioServers.add(new URL(server).origin); await win.loadURL(`${server}/cad/?local=${encodeURIComponent(local)}`); }
     else await win.loadURL(local);
   }).catch(error => { dialog.showErrorBox('Aether CAD could not start', error.message); app.quit(); });
   app.on('window-all-closed', () => app.quit());
