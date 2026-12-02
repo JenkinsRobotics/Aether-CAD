@@ -1,17 +1,62 @@
 {
   "appId": "com.jenkinsrobotics.aethercad",
   "productName": "Aether CAD",
-  "directories": { "app": "desktop", "output": "build/installers" },
-  "files": ["main.cjs", "server.cjs", "navigation.cjs", "package.json", "!node_modules/**/*"],
+  "directories": {
+    "app": "desktop",
+    "output": "build/installers"
+  },
+  "files": [
+    "main.cjs",
+    "server.cjs",
+    "navigation.cjs",
+    "package.json",
+    "!node_modules/**/*"
+  ],
   "extraResources": [
-    { "from": "dist", "to": "dist" },
-    { "from": "build/desktop-service/cad-service", "to": "cad-service" },
-    { "from": "LICENSE", "to": "LICENSE" },
-    { "from": "aether-engine/ATTRIBUTION.md", "to": "CAD-ATTRIBUTION.md" }
+    {
+      "from": "dist",
+      "to": "dist"
+    },
+    {
+      "from": "build/desktop-service/cad-service",
+      "to": "cad-service"
+    },
+    {
+      "from": "LICENSE",
+      "to": "LICENSE"
+    },
+    {
+      "from": "aether-engine/ATTRIBUTION.md",
+      "to": "CAD-ATTRIBUTION.md"
+    }
   ],
   "artifactName": "Aether-CAD-${version}-${os}-${arch}.${ext}",
-  "mac": { "target": ["dmg"], "category": "public.app-category.graphics-design", "icon": "assets/branding/aether-cad-icon.png", "identity": "-", "notarize": false },
-  "win": { "target": ["nsis"], "icon": "assets/branding/aether-cad-icon.png" },
-  "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true },
+  "mac": {
+    "target": [
+      "dmg"
+    ],
+    "category": "public.app-category.graphics-design",
+    "icon": "assets/branding/aether-cad-icon.png",
+    "identity": "-",
+    "notarize": false,
+    "extendInfo": {
+      "NSLocalNetworkUsageDescription": "Aether CAD looks for an Aether Studio server on your network so you can connect, sign in and sync.",
+      "NSBonjourServices": [
+        "_https._tcp",
+        "_http._tcp"
+      ]
+    }
+  },
+  "win": {
+    "target": [
+      "nsis"
+    ],
+    "icon": "assets/branding/aether-cad-icon.png"
+  },
+  "nsis": {
+    "oneClick": false,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": true
+  },
   "publish": null
 }
