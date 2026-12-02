@@ -22,13 +22,13 @@ from aether_animation.mates import JointType
 
 REPO = Path(__file__).resolve().parents[2]
 WORKSPACE_SOURCE = inspect.getsource(AetherWorkspace)
-AUTHORING = REPO / "src/cad-mate-authoring.ts"
+AUTHORING = REPO / "src/assembly/cad-mate-authoring.ts"
 # The Assembly ribbon was one file until it was split by concern; mate buttons
 # now live beside the relations that share their tooling. Read both, so a
 # button moving between them does not read as a button disappearing.
 RIBBON = (
-    REPO / "src/tools/assembly-mates.ts",
-    REPO / "src/tools/assembly-relations.ts",
+    REPO / "src/modeling/tools/assembly-mates.ts",
+    REPO / "src/modeling/tools/assembly-relations.ts",
 )
 
 
