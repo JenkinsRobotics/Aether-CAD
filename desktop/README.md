@@ -1,5 +1,15 @@
 # Standalone Aether CAD
 
+**macOS (Jonathan, 2026-12-01):** the Mac app is a native Swift window on the system's WebKit, the way NexusUI's
+app_window works: `desktop/mac/AetherCAD.swift` with Aether UI's `native/StudioWindowChrome.swift` (the page draws
+under the title bar; its header, or the title bar's strip on any page, drags the window). It shows the Studio
+server's CAD when one answers (sign-in, Drive, account) and otherwise this computer's copy, served by
+`desktop/runtime.cjs` (the same `server.cjs`, run by Node) with files in a folder chosen through `desktop/mac/folders.js`.
+Build it with `npm run desktop:mac` (after `npm run build` and `npm run desktop:service`); it becomes
+`Aether CAD.app` at the repository root. `AETHER_DESKTOP_PROFILE=<name>` runs a second copy with its own sign-in
+and settings. Not yet: a distributable signed Mac package that bundles Node. Electron below remains for the
+Windows installer only.
+
 The desktop shell packages the same `dist` frontend, OCCT WebAssembly kernel,
 examples and version-pinned CAD container services as the hosted editor. It does
 not connect to Studio, require an account, or depend on an installed Python/Node.

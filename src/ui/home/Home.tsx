@@ -6,10 +6,11 @@ import { CADWhatsNew } from './CADWhatsNew';
 import { cadHomeSettingsPages } from '../cad-settings-pages';
 import { CAD_DESIGN_KINDS, DESIGN_UNIT_OPTIONS } from './design-kinds';
 import { localProjectOperation } from '../../document/local-project';
+import { ExamplesPage } from '../../app/examples/ExamplesPage';
 
 export const homeDefinition: AppHomeDefinition = {
     brand: "Aether CAD",
-    navigation: [{id:'examples',label:'Examples',icon:'file-project',href:'./?examples=1'}],
+    navigation: [{id:'examples',label:'Examples',icon:'file-project',href:'./?examples=1',page:<ExamplesPage/>}],
     appIcon: "cad",
     appUrl: "./index.html",
     accept: ".aethercad,.step,.stp",

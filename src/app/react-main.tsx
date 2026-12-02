@@ -1,5 +1,4 @@
 import {Home} from '../ui/home/Home';
-import { ExamplesPage } from './examples/ExamplesPage';
 import {shouldShowHome} from '@aether/session/home/runtime';
 import "@aether/ui/tokens.css";
 import "@aether/ui/widgets.css";
@@ -17,9 +16,8 @@ if (!app) throw new Error("Missing #app root");
 const home = shouldShowHome(['example', 'draft']);
 const examples = new URLSearchParams(location.search).has('examples');
 const harnessDemo = new URLSearchParams(location.search).get("demo") === "harness";
-if (examples) {
-  createRoot(app).render(<StrictMode><ExamplesPage /></StrictMode>);
-} else if (home) {
+// ?examples is the home with its Examples page open: the same rail on every page of the home.
+if (examples || home) {
   createRoot(app).render(<StrictMode><Home /></StrictMode>);
 } else if (harnessDemo) {
   void import("../ui/harness-demo/HarnessApp").then(({ HarnessApp }) => {

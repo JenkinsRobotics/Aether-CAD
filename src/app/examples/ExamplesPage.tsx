@@ -1,15 +1,11 @@
 import { useState } from "react";
-import {
-  ApplicationHomeFrame,
-  RailShell,
-  Button,
-  TextField,
-} from "@aether/ui";
+import { Button, TextField } from "@aether/ui";
 import { isStudioExampleHosted as isStudioHosted } from "./runtime";
 import { cadExamples, exampleAsset, type CADExample } from "./catalog";
 import { saveExample } from "./save-example";
 import "./examples.css";
 
+/** The examples, a page of the CAD home under its rail (Home.tsx; ?examples opens it). */
 export function ExamplesPage() {
   const [search, setSearch] = useState(""),
     [busy, setBusy] = useState<string | null>(null),
@@ -34,26 +30,8 @@ export function ExamplesPage() {
       .includes(search.toLowerCase()),
   );
   return (
-    <ApplicationHomeFrame
-      layout="sidebar"
-      design="studio"
-      className="cad-examples"
-    >
-      {/* The rail frame, as on the CAD home (Aether UI RailShell). */}
-      <RailShell
-        id="cad-library"
-        brand={{ name: "Aether CAD", app: "cad" }}
-        current="examples"
-        header={{}}
-        profile={{ name: "Local", detail: "Not signed in", connection: "local" }}
-        sections={[
-          { id: "view:home", title: "Home", icon: "home", items: [{ id: "home", label: "Home", icon: "home", hidden: true, onSelect: () => location.assign("./") }] },
-          { id: "view:personal", title: "My files", icon: "folder", items: [{ id: "personal", label: "My files", icon: "folder", hidden: true, onSelect: () => location.assign("./") }] },
-          { id: "product:examples", title: "Examples", icon: "file-project", divider: true, items: [{ id: "examples", label: "Examples", icon: "file-project", hidden: true }] },
-          { id: "settings", title: "Settings", icon: "settings", bottom: true, items: [{ id: "settings", label: "Settings", icon: "settings", hidden: true, onSelect: () => location.assign("./?settings=general") }] },
-        ]}
-      >
-      <main className="cad-examples-main">
+    <div className="cad-examples">
+      <div className="cad-examples-main">
         <header>
           <div>
             <span className="cad-examples-eyebrow">AETHER CAD</span>
@@ -189,8 +167,7 @@ export function ExamplesPage() {
             Read the SolidCraft comparison and current limitations
           </a>
         </p>
-      </main>
-      </RailShell>
-    </ApplicationHomeFrame>
+      </div>
+    </div>
   );
 }

@@ -34,3 +34,5 @@ public/engine/solidcraft/*.d.ts
 # Kept local: over GitHub's 100 MB limit, private, or other checkouts (2026-11-26)
 /.claude/worktrees/
 /solidcraft-main-2.zip
+/Aether CAD.app/Contents/MacOS/AetherCAD
+/Aether CAD.app/Contents/_CodeSignature/
