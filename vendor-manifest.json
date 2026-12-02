@@ -9,9 +9,9 @@
       "url": "https://github.com/JenkinsRobotics/Aether-CAD/releases/download/v0.1.0-alpha.1/415e31e86ec1-aether-sketch-0.2.0-alpha.4.tgz"
     },
     {
-      "path": "vendor/aether-ui-0.2.0-alpha.309.tgz",
-      "sha256": "da9650ed064531378b43eb1ae6cce4f691035b324b89e7e6a97540568a58d684",
-      "bytes": 580172,
+      "path": "vendor/aether-ui-0.2.0-alpha.310.tgz",
+      "sha256": "26b768be4088dc01c520112fd3077369b347c92ff45d749658b44c537f66b118",
+      "bytes": 580229,
       "url": null
     },
     {
