@@ -72,7 +72,8 @@ try {
     const start = requests.length;
     await home('/standalone/');
     assert.equal(requests.slice(start).filter(r => new URL(r.url).pathname.startsWith('/api/')).length, 0);
-    await expect(page.getByRole('button', { name: 'Choose local folder', exact: true })).toBeVisible();
+    // Standalone, the folder choice is in Settings (2026-12-01): the home offers that setting until a folder is chosen.
+    await expect(page.getByRole('button', { name: 'Files and server settings', exact: true })).toBeVisible();
   } else {
     // The actual editor Home link must return to the library, including from
     // older recovery URLs that do not carry the newer editor flag.
