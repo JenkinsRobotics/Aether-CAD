@@ -3,6 +3,7 @@ import type { AppHomeDefinition } from '@aether/session/home/types';
 import { createDocument } from '../../app/create-document';
 import { readAetherCAD, writeAetherCAD } from '../../document/aethercad-archive';
 import { CADWhatsNew } from './CADWhatsNew';
+import { cadHomeSettingsPages } from '../cad-settings-pages';
 import { CAD_DESIGN_KINDS, DESIGN_UNIT_OPTIONS } from './design-kinds';
 import { localProjectOperation } from '../../document/local-project';
 
@@ -26,6 +27,8 @@ export const homeDefinition: AppHomeDefinition = {
       { kind: "assembly", title: "Assembly", tagline: "Mate parts into mechanisms", icon: "file-assembly", action: "dialog" },
       { kind: "drawing", title: "Drawing", tagline: "Dimensioned sheets — open a document", icon: "file-drawing", tooltip: "Drawing sheets are created inside an open Part or Assembly document." },
     ],
+  // CAD's own settings pages, with the library's and the shared ones: the same catalog as the editor's settings.
+  settings: cadHomeSettingsPages,
   welcome:<CADWhatsNew/>, design:{kinds:CAD_DESIGN_KINDS,units:DESIGN_UNIT_OPTIONS}, preview:{accept:/\.aethercad$/i,render:async(text)=>(await import('../../app/preview-document')).previewDocument(text)},create:async(kind,name,{storage,destination,preferences})=>{
       if(kind==='assembly'||kind==='project') {
         if(!storage.hosted) {

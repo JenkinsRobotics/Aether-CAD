@@ -551,7 +551,7 @@ export function AetherCADShell() {
       <CADMetricsOverlay />
       <CADSettingsWindow
         open={presentation.startDialog === "preferences" || presentation.startDialog === "graphics-preferences" || presentation.startDialog === "help"}
-        initialPane={presentation.startDialog === "help" ? "help" : presentation.startDialog === "graphics-preferences" ? "appearance" : "workspace"}
+        initialPane={presentation.startDialog === "help" ? "help" : presentation.startDialog === "graphics-preferences" ? "appearance" : "cad-workspace"}
         onClose={() => cadPresentation.dispatch({ type: "show-start-dialog", dialog: null })}
         chromeTheme={chromeTheme}
         onChromeTheme={chooseChromeTheme}

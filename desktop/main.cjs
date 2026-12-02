@@ -1,8 +1,9 @@
-const { app, BrowserWindow, dialog, shell, session } = require('electron');
+const { app, BrowserWindow, dialog, shell, session, net } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs/promises');
 const { startServer } = require('./server.cjs');
 const { navigationGuard } = require('./navigation.cjs');
+const { DEFAULT_SERVER, readSaved, writeSaved, localNameRules } = require('./studio-server.cjs');
 
 let runtime;
 const allowedNavigation = navigationGuard(() => runtime?.origin);
@@ -27,6 +28,16 @@ async function drawUnderTitleBar(win) {
   } catch { /* the window still works with its buttons where they are */ }
 }
 if (process.env.AETHER_DESKTOP_TEST_PROFILE) app.setPath('userData', process.env.AETHER_DESKTOP_TEST_PROFILE);
+// The Studio server this app works with: reachable by its Bonjour name, and allowed in the window (studio-server.cjs).
+const savedServer = readSaved(app.getPath('userData'));
+const nameRules = localNameRules([DEFAULT_SERVER, savedServer?.origin].filter(Boolean));
+if (nameRules) app.commandLine.appendSwitch('host-resolver-rules', nameRules);
+if (savedServer) studioServers.add(savedServer.origin);
+/** Whether the server answers within a few seconds. */
+async function serverAnswers(origin) {
+  try { const reply = await Promise.race([net.fetch(origin + '/api/status'), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 3000))]); return reply.ok; }
+  catch { return false; }
+}
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('web-contents-created', (_event, contents) => {
@@ -60,7 +71,16 @@ else {
     const underTitleBar = process.platform === 'darwin' ? { titleBarStyle: 'hidden', trafficLightPosition: { x: 16, y: 13 }, backgroundColor: '#131416' } : {};
     const win = new BrowserWindow({ width: 1440, height: 960, minWidth: 900, minHeight: 600, title: 'Aether CAD', icon: app.isPackaged ? undefined : iconPath, ...underTitleBar, webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false } });
     if (process.platform === 'darwin') win.webContents.on('dom-ready', () => { void drawUnderTitleBar(win); });
-    await win.loadURL(runtime.origin + '/cad/');
+    // Same application, either place: on the server the window shows the server's CAD (as a browser does: its
+    // sidebar, Drive files and sign-in); otherwise this computer's. It reopens where it was when it closed.
+    win.webContents.on('did-navigate', (_event, url) => {
+      const origin = new URL(url).origin, userData = app.getPath('userData');
+      if (studioServers.has(origin)) writeSaved(userData, { origin, connected: true });
+      else if (origin === runtime.origin) { const saved = readSaved(userData); if (saved?.connected) writeSaved(userData, { ...saved, connected: false }); }
+    });
+    const local = runtime.origin + '/cad/';
+    if (savedServer?.connected && await serverAnswers(savedServer.origin)) await win.loadURL(`${savedServer.origin}/cad/?local=${encodeURIComponent(local)}`);
+    else await win.loadURL(local);
   }).catch(error => { dialog.showErrorBox('Aether CAD could not start', error.message); app.quit(); });
   app.on('window-all-closed', () => app.quit());
   app.on('before-quit', () => runtime?.close());

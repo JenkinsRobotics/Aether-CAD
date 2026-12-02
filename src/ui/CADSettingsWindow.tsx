@@ -33,38 +33,11 @@ import { cadPresentation, type CADToolbarMode } from "../core/stores/cad-present
 import { documentUnits, subscribeDocumentUnits } from "../app/document-preferences";
 import { AUX_TOOLBAR_ITEMS, auxToolbarItems, setAuxToolbarItem, subscribeAuxToolbarItems } from "../app/aux-toolbar-preferences";
 import { unitChoice } from "@aether/core/units";
+import { useAppSettingsPages } from "@aether/session/home/settings-catalog";
+import { isStudioHosted } from "@aether/session/home/runtime";
+import { CAD_DESIGN_KINDS, DESIGN_UNIT_OPTIONS } from "./home/design-kinds";
+import { cadSettingsPages } from "./cad-settings-pages";
 
-const SECTIONS: SettingsSection[] = [
-  {
-    title: "General",
-    panes: [
-      { id: "workspace", label: "Workspace", icon: <AetherIcon name="folder" /> },
-      { id: "layout", label: "Layout", icon: <AetherIcon name="layout" /> },
-      { id: "ui", label: "UI", icon: <AetherIcon name="sidebar" /> },
-    ],
-  },
-  {
-    title: "Viewport",
-    panes: [
-      { id: "renderer", label: "Renderer", icon: <AetherIcon name="cube" /> },
-      { id: "appearance", label: "Appearance", icon: <AetherIcon name="palette" /> },
-      { id: "materials", label: "Materials & Edges", icon: <AetherIcon name="layers" /> },
-      { id: "lighting", label: "Lighting", icon: <AetherIcon name="lighting" /> },
-      { id: "navigation", label: "Navigation", icon: <AetherIcon name="mouse" /> },
-    ],
-  },
-  {
-    title: "Reference",
-    panes: [
-      { id: "commands", label: "Commands", icon: <AetherIcon name="commands" /> },
-      { id: "help", label: "Help", icon: <AetherIcon name="help" /> },
-    ],
-  },
-  {
-    title: "Advanced",
-    panes: [{ id: "developer", label: "Developer", icon: <AetherIcon name="hammer" /> }],
-  },
-];
 
 /** The stage presets CAD also ships as render environments, so choosing one keeps its own setting in step. */
 const CAD_BACKGROUNDS: readonly CADBackgroundPreset[] = ["midnight", "graphite", "cad-light", "blueprint", "onshape"];
@@ -96,26 +69,56 @@ export function CADSettingsWindow({
   onClose,
   chromeTheme,
   onChromeTheme,
-  initialPane = "workspace",
+  initialPane = "cad-workspace",
   paletteCommands,
   onOpenCommandPalette,
 }: {
   open: boolean;
   onClose: () => void;
+  initialPane?: string;
+} & Omit<CADSettingsPaneProps, "pane" | "onClose">) {
+  // CAD's one settings catalog (Jonathan, 2026-12-01): the same pages as the home's Settings — the library's, CAD's
+  // own, the shared Aether Studio ones (the window adds those itself) and the Studio server.
+  const pages = useAppSettingsPages({ app: "cad", brand: "Aether CAD", design: { kinds: CAD_DESIGN_KINDS, units: DESIGN_UNIT_OPTIONS }, hosted: isStudioHosted(),
+    appPages: cadSettingsPages({ chromeTheme, onChromeTheme, paletteCommands, onOpenCommandPalette, onClose }) }).filter(page => page.group !== "Aether Studio");
+  const resolve = (id: string) => pages.some(page => page.id === id) ? id : `cad-${id}`;
+  const [pane, setPane] = useState(() => resolve(initialPane));
+  useEffect(() => {
+    if (open) setPane(resolve(initialPane));
+  }, [open, initialPane]);
+  const sections: SettingsSection[] = [...new Set(pages.map(page => page.group))].map(group => ({ title: group,
+    panes: pages.filter(page => page.group === group).map(page => ({ id: page.id, label: page.label, icon: <AetherIcon name={page.icon} /> })) }));
+  return (
+    <SettingsWindow
+      open={open}
+      title="Aether CAD Settings"
+      sections={sections}
+      activePaneID={pane}
+      onSelectPane={setPane}
+      onClose={onClose}
+    >
+      {pages.find(page => page.id === pane)?.body ?? null}
+    </SettingsWindow>
+  );
+}
+
+export interface CADSettingsPaneProps {
+  pane: string;
   chromeTheme: "suite" | "classic";
   onChromeTheme: (theme: "suite" | "classic") => void;
-  initialPane?: string;
   paletteCommands: readonly CommandPaletteCommand[];
   onOpenCommandPalette: () => void;
-}) {
-  const [pane, setPane] = useState(initialPane);
+  /** In the settings window, closes it (Run a command, open command search). */
+  onClose?: () => void;
+}
+
+/** One pane of Aether CAD's settings: the same content in the editor's settings window and in the home's Settings
+ *  pages (2026-12-01), so the app and the home show the same settings. */
+export function CADSettingsPane({ pane, chromeTheme, onChromeTheme, paletteCommands, onOpenCommandPalette, onClose }: CADSettingsPaneProps) {
   const [commandQuery, setCommandQuery] = useState("");
   const [colorMode, setColorMode] = useState<string>(() => (typeof document === "undefined" ? undefined : document.documentElement.dataset.appearance) ?? "system");
   const [interfaceTheme, setInterfaceTheme] = useState<string>(activeAetherTheme);
   const [windowStyle, setWindowStyle] = useState<string>(featureWindowStyle);
-  useEffect(() => {
-    if (open) setPane(initialPane);
-  }, [open, initialPane]);
   const commandGroups = useMemo(() => {
     const query = commandQuery.trim().toLowerCase();
     const matches = paletteCommands.filter(
@@ -146,14 +149,7 @@ export function CADSettingsWindow({
   const units = useSyncExternalStore(subscribeDocumentUnits, documentUnits, documentUnits);
   const lengthUnit = unitChoice(units, "length").unit;
   return (
-    <SettingsWindow
-      open={open}
-      title="Aether CAD Settings"
-      sections={SECTIONS}
-      activePaneID={pane}
-      onSelectPane={setPane}
-      onClose={onClose}
-    >
+    <>
       {pane === "workspace" ? (
         <>
           <SettingsCard
@@ -459,7 +455,7 @@ export function CADSettingsWindow({
               <output>⌘K</output>
               <Button
                 onClick={() => {
-                  onClose();
+                  onClose?.();
                   onOpenCommandPalette();
                 }}
               >
@@ -486,7 +482,7 @@ export function CADSettingsWindow({
                       disabled={command.disabled}
                       onClick={() => {
                         if (isCADCommandID(command.id)) cadCommands.execute(command.id);
-                        onClose();
+                        onClose?.();
                       }}
                     >
                       Run
@@ -584,7 +580,7 @@ export function CADSettingsWindow({
           </SettingsCard>
         </>
       )}
-    </SettingsWindow>
+    </>
   );
 }
 

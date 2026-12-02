@@ -9,6 +9,7 @@
     "main.cjs",
     "server.cjs",
     "navigation.cjs",
+    "studio-server.cjs",
     "package.json",
     "!node_modules/**/*"
   ],
