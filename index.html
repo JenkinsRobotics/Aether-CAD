@@ -7,7 +7,7 @@
 <meta property="og:title" content="Aether CAD — design it, change it, make it">
 <meta property="og:description" content="3D parametric parts, assemblies and production drawings. An open alternative to SolidWorks, Onshape and Shapr3D.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="assets/branding/aether-cad-icon.png">
+<meta property="og:image" content="https://jenkinsrobotics.github.io/Aether-CAD/assets/screenshots/cad-examples.jpg">
 <meta name="theme-color" content="#0d1117">
 <title>Aether CAD — 3D parametric parts, assemblies and production drawings</title>
 <link rel="icon" type="image/png" href="assets/branding/aether-cad-icon.png">
@@ -289,6 +289,12 @@
   .faq details { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 18px; }
   .faq summary { cursor: pointer; color: var(--heading); font-weight: 600; }
   .faq p { margin: 10px 0 0; color: var(--muted); font-size: 14px; }
+  .shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 36px; }
+  .shots figure { margin: 0; } .shots figure:first-child, .shots figure:nth-child(2):last-child { grid-column: 1 / -1; }
+  main section, body > section { min-height: 0; }
+  .shots img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: var(--radius); }
+  .shots figcaption { margin-top: 8px; color: var(--muted); font-size: 13.5px; }
+  @media (max-width: 720px) { .shots { grid-template-columns: minmax(0, 1fr); } }
   .hero-mark.app { border-radius: 22px; }
   .hero-wordmark { margin: 8px 0 6px; } .hero-wordmark img { height: clamp(52px, 9vw, 88px); max-width: 100%; filter: drop-shadow(0 6px 26px var(--glow)); }
   .brand img { filter: drop-shadow(0 0 8px var(--glow)); }
@@ -304,6 +310,7 @@
     </a>
     <div class="nav-links">
       <a href="#features">Features</a>
+      <a href="#pictures">Pictures</a>
       <a href="#ai">AI</a>
       <a href="#studio">Aether Studio</a>
       <a href="#roadmap">Roadmap</a>
@@ -352,8 +359,23 @@
     </div>
 
     <p class="alpha-note"><strong>0.1.0</strong>Aether CAD is an early release: features remain incomplete and production qualification is ongoing. Below, every feature is marked as working today, in progress or planned. <a href="https://github.com/JenkinsRobotics/Aether-CAD/blob/desktop-v0.1.0/ALPHA_0_1.md" target="_blank" rel="noopener">Release notes and current limits →</a></p>
+    
   </div>
 </header>
+
+<!-- ─────────────────────── PICTURES ─────────────────────── -->
+<section id="pictures">
+  <div class="wrap">
+    <div class="eyebrow">// see it</div>
+    <h2 class="h">Aether CAD on screen.</h2>
+    <p class="sub">Taken from the current development version, with the app’s own sample files.</p>
+    <div class="shots">
+      <figure><a href="assets/screenshots/cad-examples.jpg"><img src="assets/screenshots/cad-examples.jpg" alt="Example models that come with the app, each with its full feature history" width="1600" height="1000" loading="lazy"></a><figcaption>Example models that come with the app, each with its full feature history</figcaption></figure>
+      <figure><a href="assets/screenshots/cad-robot.jpg"><img src="assets/screenshots/cad-robot.jpg" alt="Spherical inspection robot: 22 parts, 224 sketches and features" width="1600" height="1000" loading="lazy"></a><figcaption>Spherical inspection robot: 22 parts, 224 sketches and features</figcaption></figure>
+      <figure><a href="assets/screenshots/cad-roadster.jpg"><img src="assets/screenshots/cad-roadster.jpg" alt="Studio roadster: lofted body, swept exhausts, wheels on revolute mates" width="1600" height="1000" loading="lazy"></a><figcaption>Studio roadster: lofted body, swept exhausts, wheels on revolute mates</figcaption></figure>
+    </div>
+  </div>
+</section>
 
 <!-- ─────────────────────── WHAT IT IS ─────────────────────── -->
 <section id="what">
@@ -604,9 +626,8 @@
       <a href="https://jenkinsrobotics.github.io/Aether-CAD/" class="here"><img src="assets/branding/suite/aether-cad-icon.png" alt=""><span><b>Aether CAD</b><small>3D parametric parts, assemblies and production drawings.</small></span></a>
       <a href="https://jenkinsrobotics.github.io/Aether-Animation/"><img src="assets/branding/suite/aether-animation-icon.png" alt=""><span><b>Aether Animation</b><small>Animatronics and rig control: model, rehearse and operate physical mechanisms.</small></span></a>
       <a href="https://jenkinsrobotics.github.io/Aether-Map/"><img src="assets/branding/suite/aether-map-icon.png" alt=""><span><b>Aether Map</b><small>Projection mapping and unattended show playback on Raspberry Pi players.</small></span></a>
-      <a href="https://jenkinsrobotics.github.io/Aether-Sketch/"><img src="assets/branding/suite/aether-sketch-icon.png" alt=""><span><b>Aether Sketch</b><small>Drawing and sketching — clean vector paths today, expressive brushes next.</small></span></a>
-      <a href="https://jenkinsrobotics.github.io/Aether-IO/"><img src="assets/branding/suite/aether-io-icon.png" alt=""><span><b>Aether IO</b><small>Electronics and wiring for motion hardware.</small></span></a>
-      <a href="https://jenkinsrobotics.github.io/Aether-Vector/"><img src="assets/branding/suite/aether-vector-icon.png" alt=""><span><b>Aether Vector</b><small>Vector illustration and graphic design.</small></span></a>
+      <a href="https://jenkinsrobotics.github.io/Aether-Sketch/"><img src="assets/branding/suite/aether-sketch-icon.png" alt=""><span><b>Aether Sketch</b><small>Pixel painting and vector drawing in one sketchbook.</small></span></a>
+      <a href="https://jenkinsrobotics.github.io/Aether-IO/"><img src="assets/branding/suite/aether-io-icon.png" alt=""><span><b>Aether IO</b><small>Wiring diagrams, schematics and circuit boards for motion hardware.</small></span></a>
       <a href="https://jenkinsrobotics.github.io/AetherStudio/"><img src="assets/branding/suite/aether-studio-icon.png" alt=""><span><b>Aether Studio</b><small>Your team&#x27;s server: accounts, shared files, versions and live collaboration.</small></span></a>
     </div>
   </div>
